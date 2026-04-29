@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Houston & Hawkes × Chanel — Preorder</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; background: #111; min-height: 100vh; font-family: 'Inter Tight', sans-serif; color: #f5f5f5; }
+    * { box-sizing: border-box; }
+    button { font-family: inherit; }
+    img { display: block; }
+    @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes slideUp { from { transform: translateY(24px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+
+    /* Scrollbars — discreet */
+    ::-webkit-scrollbar { width: 0; height: 0; }
+
+    /* ─── Desktop tweak: marquee / gallery frame ─── */
+    .stage {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 20px;
+      background:
+        radial-gradient(1200px 600px at 50% 0%, #1a1a1a 0%, transparent 60%),
+        linear-gradient(180deg, #0d0d0d, #050505);
+      position: relative;
+    }
+    .stage::before {
+      content: ''; position: absolute; inset: 40px;
+      border: 1px solid rgba(184,150,104,0.18);
+      pointer-events: none;
+    }
+    .meta {
+      position: absolute; color: rgba(255,255,255,0.55);
+      font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase;
+      font-weight: 500;
+    }
+    .meta.tl { top: 52px; left: 52px; }
+    .meta.tr { top: 52px; right: 52px; }
+    .meta.bl { bottom: 52px; left: 52px; }
+    .meta.br { bottom: 52px; right: 52px; }
+    .meta em { font-style: italic; font-family: 'Cormorant Garamond', serif; color: #B89668; font-weight: 400; font-size: 13px; letter-spacing: 1px; text-transform: none; }
+
+    /* Tweak panel */
+    .tweaks {
+      position: fixed; right: 20px; top: 20px;
+      background: rgba(255,255,255,0.96);
+      color: #0A0A0A; padding: 16px 18px;
+      font-family: 'Inter Tight', sans-serif; font-size: 11px;
+      border: 1px solid rgba(0,0,0,0.2);
+      z-index: 1000; min-width: 220px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .tweaks h4 {
+      margin: 0 0 12px; font-family: 'Cormorant Garamond', serif;
+      font-style: italic; font-size: 18px; font-weight: 500;
+      letter-spacing: 0; border-bottom: 1px solid rgba(0,0,0,0.12);
+      padding-bottom: 8px;
+    }
+    .tweaks label {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; gap: 12px;
+      font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .tweaks input[type="checkbox"] { accent-color: #B89668; }
+    .tweaks select {
+      border: 1px solid rgba(0,0,0,0.25); background: #fff;
+      font-family: inherit; font-size: 10px; padding: 4px 6px;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+
+    /* Desktop web-browser variant */
+    .desktop-shell {
+      width: 1120px; max-width: 96vw;
+      background: #F6F2EA; color: #0A0A0A;
+      display: grid; grid-template-columns: 1fr 380px;
+      min-height: 760px;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .desktop-left {
+      position: relative; overflow: hidden;
+      background: #0A0A0A;
+    }
+    .desktop-left img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: grayscale(100%) contrast(1.1) brightness(0.85);
+      opacity: 0.9;
+    }
+    .desktop-left-overlay {
+      position: absolute; inset: 0; padding: 60px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      color: #fff;
+    }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script src="data.js"></script>
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="illustrations.jsx"></script>
+  <script type="text/babel" src="chanel-ui.jsx"></script>
+  <script type="text/babel" src="wizard.jsx"></script>
+  <script type="text/babel" src="group.jsx"></script>
+  <script type="text/babel" src="landing.jsx"></script>
+  <script type="text/babel" src="name.jsx"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+const { LandingScreen, NameScreen, CoverScreen, SelectionStep, ReviewScreen, DetailSheet, GroupScreen, ConfirmScreen, HHMark } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "deviceMode": "mobile",
+  "darkStage": true,
+  "accentGold": true
+}/*EDITMODE-END*/;
+
+// ─── App state ────────────────────────────────────────────────
+function computeTotal(selections) {
+  let extras = 0;
+  for (const step of STEPS) {
+    const sel = selections[step.id] || [];
+    for (const { id, count } of sel) {
+      const item = (MENU[step.key] || []).find(m => m.id === id);
+      if (item?.price) extras += item.price * (count || 1);
+    }
+  }
+  return { base: BASE_PRICE, extras, total: BASE_PRICE + extras };
+}
+
+function App() {
+  const [tweaks, setTweaks] = React.useState(TWEAK_DEFAULTS);
+  // Screen: landing | cover | group | wizard | review | confirm
+  const [screen, setScreen] = React.useState('landing');
+  const [stepIndex, setStepIndex] = React.useState(0);
+  const [mode, setMode] = React.useState('solo'); // 'solo' | 'group'
+  const [activeAttendeeId, setActiveAttendeeId] = React.useState(null);
+
+  // Order data: perAttendee[id] = { base: [{id,count}], protein: […], …, __notes: { itemId: {note, allergens} } }
+  const [order, setOrder] = React.useState(() => ({
+    attendees: INITIAL_ATTENDEES,
+    perAttendee: INITIAL_ATTENDEES.reduce((o, a, i) => {
+      // Pre-seed the first attendee with a full order to demo review visually
+      if (i === 0) {
+        o[a.id] = {
+          base: [{ id: 'b3', count: 1 }],
+          protein: [{ id: 'p3', count: 1 }],
+          sides: [{ id: 's3', count: 1 }, { id: 's5', count: 1 }, { id: 's1', count: 1 }],
+          dressing: [{ id: 'd2', count: 1 }],
+          toppings: [{ id: 't4', count: 1 }, { id: 't3', count: 1 }],
+          __notes: {
+            p3: { note: 'Dressing on the side, please.', allergens: [] },
+            s3: { note: '', allergens: ['Dairy'] },
+          },
+        };
+      } else {
+        o[a.id] = {};
+      }
+      return o;
+    }, {}),
+  }));
+
+  const [soloSelections, setSoloSelections] = React.useState({});
+  const [guestName, setGuestName] = React.useState('');
+  const [detail, setDetail] = React.useState(null); // { item, step }
+
+  // Tweaks plumbing
+  React.useEffect(() => {
+    const handler = (e) => {
+      if (e.data?.type === '__activate_edit_mode') setTweaksVisible(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaksVisible(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+  const [tweaksVisible, setTweaksVisible] = React.useState(false);
+
+  const updateTweak = (k, v) => {
+    const next = { ...tweaks, [k]: v };
+    setTweaks(next);
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [k]: v } }, '*');
+  };
+
+  // ── Active selection source ──
+  const activeSelections = mode === 'group' && activeAttendeeId
+    ? (order.perAttendee[activeAttendeeId] || {})
+    : soloSelections;
+
+  const activeNotes = mode === 'group' && activeAttendeeId
+    ? (order.perAttendee[activeAttendeeId]?.__notes || {})
+    : (soloSelections.__notes || {});
+
+  const setActiveSelections = (updater) => {
+    if (mode === 'group' && activeAttendeeId) {
+      setOrder(prev => {
+        const cur = prev.perAttendee[activeAttendeeId] || {};
+        const next = typeof updater === 'function' ? updater(cur) : updater;
+        return { ...prev, perAttendee: { ...prev.perAttendee, [activeAttendeeId]: next } };
+      });
+    } else {
+      setSoloSelections(prev => typeof updater === 'function' ? updater(prev) : updater);
+    }
+  };
+
+  const onStepChange = (id, list) => {
+    setActiveSelections(prev => ({ ...prev, [id]: list }));
+  };
+
+  const total = computeTotal(activeSelections);
+
+  // ── Navigation ──
+  const startSolo = () => { setMode('solo'); setActiveAttendeeId(null); setSoloSelections({}); setStepIndex(0); setScreen('name'); };
+  const openGroup = () => { setMode('group'); setScreen('group'); };
+  const openAttendee = (a) => { setActiveAttendeeId(a.id); setStepIndex(0); setScreen('wizard'); };
+
+  const nextStep = () => {
+    if (stepIndex === STEPS.length - 1) setScreen('review');
+    else setStepIndex(stepIndex + 1);
+  };
+  const backStep = () => {
+    if (stepIndex === 0) {
+      if (mode === 'group') setScreen('group');
+      else setScreen('cover');
+    } else setStepIndex(stepIndex - 1);
+  };
+
+  const saveDetail = ({ note, allergens }) => {
+    if (!detail) return;
+    setActiveSelections(prev => ({
+      ...prev,
+      __notes: { ...(prev.__notes || {}), [detail.item.id]: { note, allergens } },
+    }));
+    setDetail(null);
+  };
+
+  const confirmSolo = () => setScreen('confirm');
+  const saveAttendee = () => setScreen('group');
+
+  const addAttendee = (a) => {
+    const id = 'a' + Date.now();
+    setOrder(prev => ({
+      ...prev,
+      attendees: [...prev.attendees, { id, ...a }],
+      perAttendee: { ...prev.perAttendee, [id]: {} },
+    }));
+  };
+  const removeAttendee = (id) => {
+    setOrder(prev => ({
+      ...prev,
+      attendees: prev.attendees.filter(a => a.id !== id),
+      perAttendee: Object.fromEntries(Object.entries(prev.perAttendee).filter(([k]) => k !== id)),
+    }));
+  };
+
+  const finalizeGroup = () => setScreen('confirm');
+
+  const restart = () => {
+    setScreen('cover'); setStepIndex(0); setSoloSelections({}); setActiveAttendeeId(null);
+    setOrder({
+      attendees: INITIAL_ATTENDEES,
+      perAttendee: INITIAL_ATTENDEES.reduce((o, a) => (o[a.id] = {}, o), {}),
+    });
+  };
+
+  const tableTotal = order.attendees.reduce((s, a) => s + computeTotal(order.perAttendee[a.id] || {}).total, 0);
+  const currentAttendee = mode === 'group' ? order.attendees.find(a => a.id === activeAttendeeId) : null;
+
+  // ── Render the screen currently in play ──
+  let content;
+  if (screen === 'landing') {
+    content = <LandingScreen onEnter={() => setScreen('cover')} />;
+  } else if (screen === 'cover') {
+    content = <CoverScreen onStart={startSolo} onHome={() => setScreen('landing')} order={order} />;
+  } else if (screen === 'name') {
+    content = (
+      <NameScreen
+        initialName={guestName}
+        onHome={() => setScreen('landing')}
+        onContinue={(n) => { setGuestName(n); setScreen('wizard'); }}
+      />
+    );
+  } else if (screen === 'group') {
+    content = (
+      <GroupScreen
+        order={order}
+        onBack={() => setScreen('cover')}
+        onOpenAttendee={openAttendee}
+        onAddAttendee={addAttendee}
+        onRemoveAttendee={removeAttendee}
+        onFinalize={finalizeGroup}
+        computeTotal={computeTotal}
+      />
+    );
+  } else if (screen === 'wizard') {
+    const step = STEPS[stepIndex];
+    content = (
+      <SelectionStep
+        step={step}
+        stepIndex={stepIndex}
+        total={STEPS.length}
+        selections={activeSelections}
+        onChange={onStepChange}
+        onNext={nextStep}
+        onBack={backStep}
+        onJump={(i) => setStepIndex(i)}
+        onDetail={(item, step) => setDetail({ item, step })}
+        orderTotal={total.total}
+      />
+    );
+  } else if (screen === 'review') {
+    content = (
+      <ReviewScreen
+        selections={activeSelections}
+        total={total}
+        onBack={() => setStepIndex(STEPS.length - 1) || setScreen('wizard')}
+        onConfirm={mode === 'group' ? saveAttendee : confirmSolo}
+        onJump={(i) => { setStepIndex(i); setScreen('wizard'); }}
+        attendee={currentAttendee}
+        itemNotes={activeNotes}
+      />
+    );
+  } else if (screen === 'confirm') {
+    const confirmedTotal = mode === 'group' ? tableTotal : total.total;
+    content = <ConfirmScreen order={order} total={confirmedTotal} onRestart={restart} />;
+  }
+
+  // ── Chrome (mobile vs desktop) ──
+  const inPhone = (
+    <IOSDevice width={402} height={874}>
+      {content}
+      {detail && (
+        <DetailSheet
+          item={detail.item}
+          step={detail.step}
+          onClose={() => setDetail(null)}
+          onConfirm={saveDetail}
+          note={activeNotes[detail.item.id]?.note}
+          allergens={activeNotes[detail.item.id]?.allergens}
+        />
+      )}
+    </IOSDevice>
+  );
+
+  // A simple desktop shell: image panel left, phone-ish content right
+  const inDesktop = (
+    <div className="desktop-shell">
+      <div className="desktop-left">
+        <img src="https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=1400&q=80" alt="" />
+        <div className="desktop-left-overlay">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <HHMark size={52} />
+            <div style={{ fontSize: 9, letterSpacing: 2.5, textTransform: 'uppercase', color: COLORS.gold, fontWeight: 500 }}>
+              The Private Table
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: 9, letterSpacing: 2.5, textTransform: 'uppercase', color: COLORS.gold, marginBottom: 12 }}>
+              Houston & Hawkes × Chanel — 8th May 2026
+            </div>
+            <div style={{ fontFamily: FONTS.display, fontSize: 72, lineHeight: 0.92, fontStyle: 'italic', fontWeight: 400, letterSpacing: -2 }}>
+              A Bowl<br/>for the Maison.
+            </div>
+            <div style={{ marginTop: 24, fontSize: 12, lineHeight: 1.7, color: 'rgba(255,255,255,0.75)', maxWidth: 360 }}>
+              Each guest composes a bowl in five movements — base, protein, sides, dressing, finishing touches — delivered to 31 Rue Cambon at 12:30.
+            </div>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>
+            <span>Pickup · 12:30</span><span>31 Rue Cambon</span><span>Paris I<sup>er</sup></span>
+          </div>
+        </div>
+      </div>
+      <div style={{ position: 'relative', background: COLORS.ivory, overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0 }}>
+          {content}
+          {detail && (
+            <DetailSheet
+              item={detail.item}
+              step={detail.step}
+              onClose={() => setDetail(null)}
+              onConfirm={saveDetail}
+              note={activeNotes[detail.item.id]?.note}
+              allergens={activeNotes[detail.item.id]?.allergens}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="stage" style={tweaks.darkStage ? {} : { background: '#F6F2EA' }}>
+      {/* Gallery metadata */}
+      <div className="meta tl">Houston & Hawkes × <em>Chanel</em></div>
+      <div className="meta tr">N° 22 · IV · MMXXVI</div>
+      <div className="meta bl"><em>Preorder — Maison</em></div>
+      <div className="meta br">atelier · 31 Rue Cambon</div>
+
+      {tweaks.deviceMode === 'desktop' ? inDesktop : inPhone}
+
+      {/* Tweaks panel */}
+      {tweaksVisible && (
+        <div className="tweaks">
+          <h4>Tweaks</h4>
+          <label>
+            <span>Device</span>
+            <select value={tweaks.deviceMode} onChange={(e) => updateTweak('deviceMode', e.target.value)}>
+              <option value="mobile">Mobile</option>
+              <option value="desktop">Desktop</option>
+            </select>
+          </label>
+          <label>
+            <span>Dark stage</span>
+            <input type="checkbox" checked={tweaks.darkStage} onChange={(e) => updateTweak('darkStage', e.target.checked)} />
+          </label>
+          <label>
+            <span>Gold accents</span>
+            <input type="checkbox" checked={tweaks.accentGold} onChange={(e) => updateTweak('accentGold', e.target.checked)} />
+          </label>
+          <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(0,0,0,0.12)' }}>
+            <div style={{ fontSize: 9, letterSpacing: 1.5, textTransform: 'uppercase', color: 'rgba(0,0,0,0.5)', marginBottom: 8 }}>Jump to screen</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+              {['landing','cover','group','wizard','review','confirm'].map(s => (
+                <button key={s} onClick={() => setScreen(s)} style={{
+                  border: '1px solid rgba(0,0,0,0.2)',
+                  background: screen === s ? '#0A0A0A' : '#fff',
+                  color: screen === s ? '#fff' : '#0A0A0A',
+                  padding: '6px 8px', fontSize: 9, letterSpacing: 1.5,
+                  textTransform: 'uppercase', cursor: 'pointer', fontWeight: 500,
+                }}>{s === 'confirm' ? 'landing' : s}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

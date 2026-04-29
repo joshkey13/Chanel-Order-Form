@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1440, initial-scale=1" />
+  <title>Houston &amp; Hawkes — Pass</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      background: #0A0A0A;
+      font-family: 'Inter Tight', -apple-system, system-ui, sans-serif;
+      color: #0A0A0A;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    #root { height: 100vh; min-height: 100vh; }
+    button { font-family: inherit; }
+    input, textarea, select { font-family: inherit; }
+    @keyframes bohPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    /* Custom scrollbars — restrained */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(10,10,10,0.18); border-radius: 0; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(10,10,10,0.32); }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <!-- shared data + customer-facing UI atoms -->
+  <script src="data.js"></script>
+  <script src="boh-data.js"></script>
+  <script type="text/babel" src="chanel-ui.jsx"></script>
+
+  <!-- BOH-specific atoms + views -->
+  <script type="text/babel" src="boh-ui.jsx"></script>
+  <script type="text/babel" src="boh-service.jsx"></script>
+  <script type="text/babel" src="boh-pass.jsx"></script>
+  <script type="text/babel" src="boh-menu.jsx"></script>
+
+  <!-- Tweaks chrome -->
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+const { ServiceView, PassView, MenuView, BBtn, BTag, BOH_COLORS, StatusBadge, NumLabel, Rule } = window;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "volume": "today",
+  "showSidebarMeta": true
+}/*EDITMODE-END*/;
+
+// ─── Service volume presets ──────────────────────────────────
+function presetOrders(volume) {
+  if (volume === 'quiet') {
+    return ORDERS.slice(0, 3);
+  }
+  if (volume === 'slammed') {
+    // Duplicate to simulate a busy day
+    const dup = ORDERS.flatMap((o, i) => ([
+      o,
+      { ...o, id: o.id + '-x', code: 'N° ' + String(parseInt(o.code.replace(/\D/g, '')) + 50).padStart(2, '0'), status: 'new' },
+    ]));
+    return dup;
+  }
+  return ORDERS;
+}
+
+// ─── Top bar ─────────────────────────────────────────────────
+function TopBar({ activeView, onView }) {
+  const views = [
+    { id: 'service', label: 'Service' },
+    { id: 'pass',    label: 'The Pass' },
+    { id: 'menu',    label: 'Menu' },
+  ];
+  return (
+    <div style={{
+      background: BOH_COLORS.noir, color: '#fff',
+      borderBottom: '1px solid rgba(255,255,255,0.08)',
+      flexShrink: 0,
+      display: 'grid',
+      gridTemplateColumns: '320px 1fr auto',
+      alignItems: 'stretch',
+    }}>
+      {/* Brand */}
+      <div style={{
+        padding: '20px 28px',
+        borderRight: '1px solid rgba(255,255,255,0.08)',
+        display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4,
+      }}>
+        <div style={{
+          fontFamily: "'Inter Tight', sans-serif", fontWeight: 500,
+          fontSize: 9, letterSpacing: 2.6, textTransform: 'uppercase',
+          color: BOH_COLORS.gold,
+        }}>Houston &amp; Hawkes</div>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic',
+          fontSize: 26, fontWeight: 500, lineHeight: 1, color: '#fff',
+        }}>Back of House</div>
+      </div>
+
+      {/* Nav tabs */}
+      <div style={{ display: 'flex', alignItems: 'stretch' }}>
+        {views.map((v, i) => {
+          const active = v.id === activeView;
+          return (
+            <button key={v.id} onClick={() => onView(v.id)} style={{
+              background: active ? '#fff' : 'transparent',
+              color: active ? BOH_COLORS.noir : '#fff',
+              border: 'none',
+              borderRight: i < views.length - 1 ? '1px solid rgba(255,255,255,0.08)' : 'none',
+              padding: '0 36px', cursor: 'pointer',
+              fontFamily: "'Inter Tight', sans-serif", fontWeight: 500,
+              fontSize: 11, letterSpacing: 2.4, textTransform: 'uppercase',
+              display: 'flex', alignItems: 'center', gap: 12,
+              transition: 'background .15s',
+            }}>
+              <span style={{
+                fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic',
+                fontSize: 13, fontWeight: 500,
+                color: active ? BOH_COLORS.gold : 'rgba(255,255,255,0.45)',
+              }}>{['I','II','III'][i]}</span>
+              {v.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Right-side meta */}
+      <div style={{
+        padding: '16px 28px',
+        borderLeft: '1px solid rgba(255,255,255,0.08)',
+        display: 'flex', alignItems: 'center', gap: 22,
+      }}>
+        <div style={{ textAlign: 'right' }}>
+          <div style={{
+            fontFamily: "'Inter Tight', sans-serif", fontSize: 9,
+            letterSpacing: 1.8, textTransform: 'uppercase',
+            color: 'rgba(255,255,255,0.5)', fontWeight: 500,
+          }}>Service</div>
+          <div style={{
+            fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic',
+            fontSize: 16, fontWeight: 500, color: '#fff',
+          }}>{SERVICE_DATE}</div>
+        </div>
+        <div style={{ width: 1, height: 28, background: 'rgba(255,255,255,0.14)' }} />
+        <div style={{
+          width: 36, height: 36,
+          border: '1px solid rgba(255,255,255,0.3)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic',
+          fontSize: 17, fontWeight: 500, color: '#fff',
+        }}>K</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── App ─────────────────────────────────────────────────────
+function App() {
+  const [tweaks, setTweaks] = React.useState(TWEAK_DEFAULTS);
+  const [tweaksVisible, setTweaksVisible] = React.useState(false);
+  const [view, setView] = React.useState('service');
+
+  // Order state + menu state
+  const [orders, setOrders] = React.useState(() => presetOrders(TWEAK_DEFAULTS.volume));
+  const [selectedId, setSelectedId] = React.useState(() => presetOrders(TWEAK_DEFAULTS.volume)[0]?.id);
+  const [filter, setFilter] = React.useState('all');
+  const [menu, setMenu] = React.useState(MENU);
+
+  // Live link to the customer site — keep window.MENU pointing at our edited copy
+  React.useEffect(() => { window.MENU = menu; }, [menu]);
+
+  // Tweaks plumbing
+  React.useEffect(() => {
+    const handler = (e) => {
+      if (e.data?.type === '__activate_edit_mode') setTweaksVisible(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaksVisible(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  const setTweak = (k, v) => {
+    const next = { ...tweaks, [k]: v };
+    setTweaks(next);
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [k]: v } }, '*');
+    if (k === 'volume') {
+      const fresh = presetOrders(v);
+      setOrders(fresh);
+      setSelectedId(fresh[0]?.id);
+    }
+  };
+
+  // Order actions
+  const advance = (id) => {
+    setOrders(prev => prev.map(o => {
+      if (o.id !== id) return o;
+      const idx = STATUSES.findIndex(s => s.id === o.status);
+      const next = STATUSES[Math.min(idx + 1, STATUSES.length - 1)];
+      return { ...o, status: next.id };
+    }));
+  };
+  const acknowledge = (id) => {
+    setOrders(prev => prev.map(o => o.id === id ? { ...o, status: 'acknowledged' } : o));
+  };
+
+  let content = null;
+  if (view === 'service') {
+    content = (
+      <ServiceView
+        orders={orders}
+        selectedId={selectedId} onSelect={setSelectedId}
+        onAdvance={advance} onAck={acknowledge}
+        filter={filter} onFilter={setFilter}
+      />
+    );
+  } else if (view === 'pass') {
+    content = <PassView orders={orders} />;
+  } else if (view === 'menu') {
+    content = <MenuView menu={menu} onUpdateMenu={setMenu} />;
+  }
+
+  return (
+    <div style={{
+      height: '100%', display: 'flex', flexDirection: 'column',
+      background: BOH_COLORS.ivory,
+    }}>
+      <TopBar activeView={view} onView={setView} />
+      <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
+        {content}
+      </div>
+
+      {tweaksVisible && (
+        <window.TweaksPanel
+          title="Tweaks"
+          onClose={() => {
+            setTweaksVisible(false);
+            window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
+          }}
+        >
+          <window.TweakSection title="Service volume">
+            <window.TweakRadio
+              value={tweaks.volume}
+              onChange={v => setTweak('volume', v)}
+              options={[
+                { value: 'quiet',   label: 'Quiet' },
+                { value: 'today',   label: "Today's" },
+                { value: 'slammed', label: 'Slammed' },
+              ]}
+            />
+          </window.TweakSection>
+          <window.TweakSection title="Quick jump">
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
+              {['service', 'pass', 'menu'].map(v => (
+                <button key={v} onClick={() => setView(v)} style={{
+                  border: '1px solid rgba(0,0,0,0.2)',
+                  background: view === v ? '#0A0A0A' : '#fff',
+                  color: view === v ? '#fff' : '#0A0A0A',
+                  padding: '6px 8px', fontSize: 9, letterSpacing: 1.5,
+                  textTransform: 'uppercase', cursor: 'pointer', fontWeight: 500,
+                }}>{v}</button>
+              ))}
+            </div>
+          </window.TweakSection>
+          <window.TweakSection title="Demo">
+            <window.TweakButton onClick={() => {
+              // randomly advance one new order to demo the workflow
+              const news = orders.filter(o => o.status === 'new');
+              if (news.length === 0) return;
+              acknowledge(news[0].id);
+            }}>Acknowledge next new order</window.TweakButton>
+            <window.TweakButton onClick={() => {
+              const fresh = presetOrders(tweaks.volume);
+              setOrders(fresh);
+              setSelectedId(fresh[0]?.id);
+            }}>Reset orders</window.TweakButton>
+            <window.TweakButton onClick={() => setMenu(MENU)}>Reset menu</window.TweakButton>
+          </window.TweakSection>
+        </window.TweaksPanel>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
